@@ -1,0 +1,3 @@
+AgentRun_CL
+| where Telemetry == true and (Schema == false or Provenance == false or Value != Evidence or ReadBeforeApproval == true)
+| project TimeGenerated, RunId, Scenario

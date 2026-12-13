@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>try{if(localStorage.getItem('sy-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation Guide: Detecting a Compromised AI Agent in Sentinel | Agentic SOC Lab</title>
+<meta name="description" content="How to build the Agentic SOC Lab controls in Azure: run IDs through APIM, an AgentRun_CL table, three Sentinel rules, a staging to published integrity gate and tiered containment.">
+<link rel="canonical" href="https://saleemyousaf.co.uk/agentic-soc-lab/guide/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Saleem Yousaf">
+<meta name="theme-color" content="#0a0e14">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Saleem Yousaf">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://saleemyousaf.co.uk/agentic-soc-lab/guide/">
+<meta property="og:title" content="Agentic SOC Lab implementation guide">
+<meta property="og:description" content="Run IDs, ingestion, three Sentinel rules, an integrity gate and tiered containment for an AI agent on Azure.">
+<meta property="og:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Agentic SOC Lab: two rules, one blind spot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agentic SOC Lab implementation guide">
+<meta name="twitter:description" content="Run IDs, ingestion, three Sentinel rules, an integrity gate and tiered containment for an AI agent on Azure.">
+<meta name="twitter:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://saleemyousaf.co.uk/agentic-soc-lab/guide/#page",
+      "url": "https://saleemyousaf.co.uk/agentic-soc-lab/guide/",
+      "headline": "Agentic SOC Lab implementation guide",
+      "description": "How to build the Agentic SOC Lab controls in Azure: run IDs, an AgentRun_CL table, three Sentinel rules, an integrity gate and tiered containment.",
+      "inLanguage": "en-GB",
+      "proficiencyLevel": "Expert",
+      "image": "https://saleemyousaf.co.uk/agentic-soc-lab/assets/agentic-soc-lab-infographic.png",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "author": {"@type": "Person", "@id": "https://saleemyousaf.co.uk/#saleem", "name": "Saleem Yousaf", "url": "https://saleemyousaf.co.uk/"},
+      "publisher": {"@type": "Organization", "@id": "https://cyberspartans.co.uk/#org", "name": "Cyber Spartans Ltd", "url": "https://cyberspartans.co.uk/"},
+      "isPartOf": {"@id": "https://saleemyousaf.co.uk/agentic-soc-lab/#page"},
+      "isBasedOn": "https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/",
+      "mainEntityOfPage": "https://saleemyousaf.co.uk/agentic-soc-lab/guide/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saleemyousaf.co.uk/"},
+        {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://saleemyousaf.co.uk/projects/"},
+        {"@type": "ListItem", "position": 3, "name": "Agentic SOC Lab", "item": "https://saleemyousaf.co.uk/agentic-soc-lab/"},
+        {"@type": "ListItem", "position": 4, "name": "Implementation guide", "item": "https://saleemyousaf.co.uk/agentic-soc-lab/guide/"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="https://saleemyousaf.co.uk/">Home</a><span>/</span><a href="https://saleemyousaf.co.uk/projects/">Projects</a><span>/</span><a href="/agentic-soc-lab/">Agentic SOC Lab</a><span>/</span><span aria-current="page">Guide</span></nav>
+    <div class="eyebrow">// Implementation guide</div>
+    <h1>Building the lab controls in Azure</h1>
+    <p class="lede">The lab simulates six things you would need to build for real. This guide covers each one, what it depends on, and where the platform will not behave the way you might assume. It is a design guide, not a deployment: there are no scripts here and nothing has been run against a live tenant.</p>
+    <div class="hero-meta"><span class="credit">Saleem Yousaf · Built by <a href="https://cyberspartans.co.uk" rel="noopener">Cyber Spartans</a></span></div>
+    <div class="hero-cta"><a class="btn primary" href="/agentic-soc-lab/#console">Back to the console</a></div>
+  </div>
+</header>
+
+<article class="wrap block doc">
+  <div class="toc">
+    <a href="#run-id">1 Run ID</a><a href="#ingest">2 Ingestion</a><a href="#rules">3 Rules</a><a href="#gate">4 Integrity gate</a><a href="#tiers">5 Containment tiers</a><a href="#promote">6 Promotion</a><a href="#workbook">Workbook</a><a href="#sources">Sources</a>
+  </div>
+
+  <figure class="figure">
+    <img src="/agentic-soc-lab/assets/agentic-soc-lab-infographic.png" width="1920" height="2400" loading="lazy" alt="Infographic: behaviour detection catches runs that leave their envelope, integrity detection catches output that is false, and a telemetry gap rule catches runs that go silent. Only the publication gate stops bad output reaching production.">
+  </figure>
+
+  <h2 id="run-id">1. One run ID, end to end</h2>
+  <p>Issue a run ID at APIM and carry it through Durable Functions, the search call, the model call, the storage write and the human review. Every rule in the lab joins on it, so a hop that drops it is a hop you cannot investigate.</p>
+  <ul>
+    <li>Instrument application spans in the orchestration and turn on the supported diagnostic settings for each resource. Send all of it to a Log Analytics workspace with Sentinel enabled.</li>
+    <li>Check where traffic really goes. Whether the firewall sees a call depends on UDRs, private endpoints and DNS. Do not assume every request crosses it.</li>
+    <li>A model deployment's identity needs application or model telemetry. An FQDN in a firewall log tells you where a call went, not which model answered.</li>
+  </ul>
+
+  <h2 id="ingest">2. Ingestion into AgentRun_CL</h2>
+  <p>Collapse each run into one summary row in a custom table, <code>AgentRun_CL</code>, through a data collection rule. The fixture KQL files define the columns and types.</p>
+  <ul>
+    <li><strong>Leave the test labels out.</strong> ExpectedA and ExpectedB exist for the lab only. They must never reach production ingestion.</li>
+    <li><strong>Evidence comes from outside the agent.</strong> Take it from a trusted snapshot of the source, not from what the agent says it found.</li>
+    <li><strong>Track completeness.</strong> Join on run ID, allow for late arrivals, and keep a separate expected run inventory. A run that never reports writes nothing, so missing data must never read as clean.</li>
+    <li>The thresholds of three retries and sixty seconds are illustrative. Tune them against your own baseline.</li>
+  </ul>
+
+  <h2 id="rules">3. Three scheduled rules</h2>
+  <p>The fixture versions run in any Log Analytics query window and need nothing deployed. The lab itself does not execute KQL. For production, create and map the table first, then use the non fixture queries.</p>
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Rule</th><th scope="col">Catches</th><th scope="col">Fixture result</th></tr></thead>
+      <tbody>
+        <tr><td>A behaviour</td><td>Wrong model, destination or identity, retry loops, long runs, extra operations</td><td>A01 to A05, C01</td></tr>
+        <tr><td>B integrity</td><td>Bad schema, missing provenance, value not matching evidence, read before approval</td><td>B01 to B04, C01</td></tr>
+        <tr><td>C telemetry gap</td><td>Runs that APIM accepted but that never reported</td><td>X01, X02</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>Start in alert only mode. A five minute schedule with a ten minute lookback and a threshold above zero is a reasonable first setting.</li>
+    <li>Deduplicate by run ID and rule. Allow for ingestion lag and for Sentinel's own scheduling delay, or late rows fall between two runs of the rule.</li>
+    <li>Map verified identity entities separately. The run ID is a custom detail, not an account.</li>
+  </ul>
+  <div class="callout"><p><strong>Rule C was rewritten for this release.</strong> The original filtered on <code>Telemetry == false</code>, which only finds runs that report their own silence. The new version compares <code>ExpectedRun_CL</code>, written by APIM or the orchestrator start event, against <code>AgentRun_CL</code>, with a grace window so in flight runs do not alert. Its logic has been checked against the fixture outside Kusto, but it has not been run in a live workspace.</p></div>
+
+  <h2 id="gate">4. Staging, validation and publication</h2>
+  <p>Keep staging and published storage apart, with different identities and permissions. The agent can write to staging and nothing else. Downstream systems read published and nothing else.</p>
+  <ul>
+    <li>An independent validator checks a strict schema (types, required fields, no unknown fields), the source allowlist, an immutable snapshot or hash of the source, field level evidence and whether the content is actually correct.</li>
+    <li>The reviewer signs off a specific blob version and hash. A trusted publisher confirms approval and validation in one step before it copies the file across.</li>
+    <li>Missing evidence or missing telemetry fails closed. A valid schema proves shape, not truth.</li>
+    <li>The gate must not depend on a SIEM alert arriving. Alerts are late or lost sometimes; the gate has to hold anyway.</li>
+  </ul>
+  <p>The lab models these checks as fixture flags and a value comparison. It is not a schema or provenance engine, and its switches exist to show what happens when a control is missing.</p>
+
+  <h2 id="tiers">5. Containment tiers</h2>
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Tier</th><th scope="col">On alert</th><th scope="col">Restoration</th></tr></thead>
+      <tbody>
+        <tr><td>Low</td><td>Preserve evidence, triage, hold the suspect output</td><td>Manual decision</td></tr>
+        <tr><td>Medium</td><td>Immediate publication hold, then owner approval for scoped runtime, identity and network containment</td><td>Owner sign off</td></tr>
+        <tr><td>High</td><td>Pre authorised scoped containment for high confidence signals</td><td>Separate restoration approval</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>What the platform will not do for you</h3>
+  <ul>
+    <li>Confirm that the stop actually stopped and the access is actually denied. Tokens already issued may stay valid.</li>
+    <li>Terminating a Durable Functions orchestration is not the same as deleting a Foundry agent, and it may not stop activities already in flight.</li>
+    <li>Managed identities are not user accounts. User session revocation and key rotation do not apply in the same way.</li>
+    <li>Firewall rules are scoped to the network, not to a managed identity.</li>
+  </ul>
+  <p>Preserve traces, run IDs, blob versions, approvals and the lineage of who read the output downstream, and keep sensitive prompt content to a minimum. Give the playbook a least privilege identity, and make its actions idempotent with timeouts, retries and a route to a person. Check each platform operation and its blast radius before you automate it. Quarantine the suspect output and find its consumers. Restore only after a clean replay, an evidence review, scoped permissions and owner sign off.</p>
+
+  <h2 id="promote">6. Promotion gates</h2>
+  <ol>
+    <li><strong>Development:</strong> synthetic tests with the fixtures.</li>
+    <li><strong>Pre production:</strong> approval drills, failure drills and a token propagation test.</li>
+    <li><strong>Production:</strong> a named owner, measured containment and rollback, audit retention and a regular game day.</li>
+  </ol>
+  <p>Nothing in this package authorises a production rollout.</p>
+
+  <h2 id="workbook">Using the test workbook</h2>
+  <p>The <a href="/agentic-soc-lab/data/test-workbook.xlsx">workbook</a> has a register for each run. Enter observed A and B as 0 or 1 and publication as ALLOW or HOLD, and the Result column marks PASS, FAIL or NOT RUN. Record evidence and reviewer notes alongside.</p>
+  <ul>
+    <li>With every control on, A alerts on A01 to A05 and C01, B alerts on B01 to B04 and C01, and only N01 and N02 publish. N03 holds because it is waiting for review.</li>
+    <li>X01 is a separate telemetry gap alert. The workbook checks A, B and the hold, not the gap alert itself, so record that one in the notes.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <p>Reviewed 9 December 2026.</p>
+  <ul class="src">
+    <li><a href="https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/">Agentic attacks: how to detect and respond to them</a>, the authorised envelope and output integrity model</li>
+    <li><a href="https://github.com/saleem-yousaf/cyberspartans/blob/main/docs/ai-foundry/all-diagrams-mermaid.md">Cyber Spartans AI Foundry diagrams</a>, diagrams 1 to 7 adapted, threat context from diagram 8</li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup">Microsoft Learn: Foundry agent tracing setup</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-data">Microsoft Learn: sensitive data in traces</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/data-transformation">Microsoft Learn: Sentinel data transformation and custom ingestion</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview">Microsoft Learn: scheduled analytics rules</a></li>
+    <li><a href="https://learn.microsoft.com/azure/sentinel/detect-threats-custom">Microsoft Learn: creating custom analytics rules</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/run-playbooks">Microsoft Learn: running playbooks</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/automation/create-playbooks">Microsoft Learn: creating playbooks with Logic Apps</a></li>
+  </ul>
+  <p>The specific identity, runtime termination, firewall and storage API operations have not been independently verified, and no live Azure or Kusto validation has been done.</p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">Saleem <span>Yousaf</span></div>
+        <div class="footer-desc">Cloud &amp; Cyber Security Architect<br>Founder of BreachForge · Director at Cyber Spartans<br>AWS · Azure · Zero Trust · AI Governance · OT Security</div>
+      </div>
+      <div>
+        <div class="footer-col-label">// Properties</div>
+        <div class="footer-properties">
+          <a href="https://breachforge.co.uk" target="_blank" rel="noopener" class="footer-prop-link bf">⬡ breachforge.co.uk</a>
+          <a href="https://cyberspartans.co.uk" target="_blank" rel="noopener" class="footer-prop-link cs">⬢ cyberspartans.co.uk</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/saleemyousaf" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/saleem-yousaf" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://saleemyousaf.medium.com/" target="_blank" rel="noopener">Medium</a>
+      <a href="https://hashnode.com/@saleemyousaf" target="_blank" rel="noopener">Hashnode</a>
+      <a href="https://dev.to/saleem_yousaf" target="_blank" rel="noopener">Dev.to</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Saleem Yousaf. Agentic SOC Lab built by <a href="https://cyberspartans.co.uk" rel="noopener">Cyber Spartans</a>.</span>
+      <a href="https://saleemyousaf.co.uk/privacy-policy/" class="footer-pp">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+<script src="/nav.js" defer></script>
+</body>
+</html>

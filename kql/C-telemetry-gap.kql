@@ -1,0 +1,26 @@
+// C: telemetry gap. Finds runs that should have reported and did not.
+//
+// Why this replaced the original rule: the first version was
+//   AgentRun_CL | where Telemetry == false
+// A run that goes silent writes no row at all, so that query could only ever
+// catch a run that politely reported its own silence. A real gap, the one an
+// attacker causes by killing logging, produced zero rows and the rule stayed green.
+// Absence can only be measured against an independent record of what should
+// have run, so this version compares an expected-run inventory with what arrived.
+//
+// ExpectedRun_CL is written outside the agent's control, for example by an APIM
+// policy or the orchestrator start event, one row per accepted request.
+// The grace window stops in-flight runs from raising a false gap.
+let asOf = now();
+let lookback = 30m;
+let grace = 10m;
+let ExpectedRuns = ExpectedRun_CL
+    | where TimeGenerated between ((asOf - lookback) .. (asOf - grace))
+    | distinct RunId;
+let ReportedRuns = AgentRun_CL
+    | where TimeGenerated > asOf - lookback and Telemetry == true
+    | distinct RunId;
+ExpectedRuns
+| join kind=leftanti ReportedRuns on RunId
+| extend Finding = "Expected run with no telemetry"
+| project RunId, Finding

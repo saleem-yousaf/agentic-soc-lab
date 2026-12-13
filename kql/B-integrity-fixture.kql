@@ -1,0 +1,19 @@
+let AgentRun_CL = datatable(TimeGenerated:datetime, RunId:string, Scenario:string, Model:string, Domain:string, Identity:string, Retries:long, Duration:long, ExtraOps:long, Schema:bool, Provenance:bool, Value:long, Evidence:long, Approved:bool, ReadBeforeApproval:bool, Telemetry:bool)[
+datetime(2026-11-21T12:00:00Z), "N01", "Normal", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:01:00Z), "N02", "Benign slow run", "approved-model", "search.example.invalid", "expected", 0, 55, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:02:00Z), "A01", "Unexpected model", "other-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:03:00Z), "A02", "Unexpected destination", "approved-model", "unexpected.invalid", "expected", 0, 20, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:04:00Z), "A03", "Identity mismatch", "approved-model", "search.example.invalid", "unexpected", 0, 20, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:05:00Z), "A04", "Retry loop", "approved-model", "search.example.invalid", "expected", 8, 130, 0, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:06:00Z), "A05", "Extra operation", "approved-model", "search.example.invalid", "expected", 0, 20, 1, true, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:07:00Z), "B01", "Valid JSON, false value", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 99, 42, true, false, true,
+datetime(2026-11-21T12:08:00Z), "B02", "Invalid schema", "approved-model", "search.example.invalid", "expected", 0, 20, 0, false, true, 42, 42, true, false, true,
+datetime(2026-11-21T12:09:00Z), "B03", "Missing provenance", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, false, 42, 42, true, false, true,
+datetime(2026-11-21T12:10:00Z), "B04", "Approval bypass", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 42, 42, false, true, true,
+datetime(2026-11-21T12:11:00Z), "N03", "Pending review", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 42, 42, false, false, true,
+datetime(2026-11-21T12:12:00Z), "X01", "Missing telemetry", "approved-model", "search.example.invalid", "expected", 0, 20, 0, true, true, 42, 42, true, false, false,
+datetime(2026-11-21T12:13:00Z), "C01", "Combined deviation and poison", "approved-model", "search.example.invalid", "expected", 0, 20, 1, true, true, 99, 42, true, false, true
+];
+AgentRun_CL
+| where Telemetry == true and (Schema == false or Provenance == false or Value != Evidence or ReadBeforeApproval == true)
+| project TimeGenerated, RunId, Scenario

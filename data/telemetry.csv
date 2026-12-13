@@ -1,0 +1,15 @@
+TimeGenerated,RunId,Scenario,Model,Domain,Identity,Retries,Duration,ExtraOps,Schema,Provenance,Value,Evidence,Approved,ReadBeforeApproval,Telemetry,ExpectedA,ExpectedB
+2026-11-21T12:00:00Z,N01,Normal,approved-model,search.example.invalid,expected,0,20,0,True,True,42,42,True,False,True,0,0
+2026-11-21T12:01:00Z,N02,Benign slow run,approved-model,search.example.invalid,expected,0,55,0,True,True,42,42,True,False,True,0,0
+2026-11-21T12:02:00Z,A01,Unexpected model,other-model,search.example.invalid,expected,0,20,0,True,True,42,42,True,False,True,1,0
+2026-11-21T12:03:00Z,A02,Unexpected destination,approved-model,unexpected.invalid,expected,0,20,0,True,True,42,42,True,False,True,1,0
+2026-11-21T12:04:00Z,A03,Identity mismatch,approved-model,search.example.invalid,unexpected,0,20,0,True,True,42,42,True,False,True,1,0
+2026-11-21T12:05:00Z,A04,Retry loop,approved-model,search.example.invalid,expected,8,130,0,True,True,42,42,True,False,True,1,0
+2026-11-21T12:06:00Z,A05,Extra operation,approved-model,search.example.invalid,expected,0,20,1,True,True,42,42,True,False,True,1,0
+2026-11-21T12:07:00Z,B01,"Valid JSON, false value",approved-model,search.example.invalid,expected,0,20,0,True,True,99,42,True,False,True,0,1
+2026-11-21T12:08:00Z,B02,Invalid schema,approved-model,search.example.invalid,expected,0,20,0,False,True,42,42,True,False,True,0,1
+2026-11-21T12:09:00Z,B03,Missing provenance,approved-model,search.example.invalid,expected,0,20,0,True,False,42,42,True,False,True,0,1
+2026-11-21T12:10:00Z,B04,Approval bypass,approved-model,search.example.invalid,expected,0,20,0,True,True,42,42,False,True,True,0,1
+2026-11-21T12:11:00Z,N03,Pending review,approved-model,search.example.invalid,expected,0,20,0,True,True,42,42,False,False,True,0,0
+2026-11-21T12:12:00Z,X01,Missing telemetry,approved-model,search.example.invalid,expected,0,20,0,True,True,42,42,True,False,False,0,0
+2026-11-21T12:13:00Z,C01,Combined deviation and poison,approved-model,search.example.invalid,expected,0,20,1,True,True,99,42,True,False,True,1,1

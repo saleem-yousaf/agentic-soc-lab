@@ -1,0 +1,3 @@
+AgentRun_CL
+| where Telemetry == true and (Model != "approved-model" or Domain != "search.example.invalid" or Identity != "expected" or Retries > 3 or Duration > 60 or ExtraOps > 0)
+| project TimeGenerated, RunId, Scenario

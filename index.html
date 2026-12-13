@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>try{if(localStorage.getItem('sy-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic SOC Lab: Detect and Contain a Compromised AI Agent | Saleem Yousaf</title>
+<meta name="description" content="Replay 14 AI agent runs through APIM, Azure Firewall, Durable Functions and Sentinel. Switch detections off, watch poisoned JSON reach production, and test the containment tiers. Runs in the browser.">
+<link rel="canonical" href="https://saleemyousaf.co.uk/agentic-soc-lab/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Saleem Yousaf">
+<meta name="theme-color" content="#0a0e14">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Saleem Yousaf">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://saleemyousaf.co.uk/agentic-soc-lab/">
+<meta property="og:title" content="Agentic SOC Lab: detect and contain a compromised AI agent">
+<meta property="og:description" content="Fourteen agent runs, two detection rules, one blind spot. Replay them in the browser and see which controls actually stop poisoned output reaching production.">
+<meta property="og:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Agentic SOC Lab: two rules, one blind spot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agentic SOC Lab: detect and contain a compromised AI agent">
+<meta name="twitter:description" content="Replay 14 AI agent runs, switch detections off and watch what reaches production.">
+<meta name="twitter:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["WebPage", "LearningResource"],
+      "@id": "https://saleemyousaf.co.uk/agentic-soc-lab/#page",
+      "url": "https://saleemyousaf.co.uk/agentic-soc-lab/",
+      "name": "Agentic SOC Lab: Detect and Contain a Compromised AI Agent",
+      "description": "An in-browser lab that replays 14 AI agent runs through an Azure architecture and tests behaviour detection, output integrity checks, a publication gate and tiered containment.",
+      "inLanguage": "en-GB",
+      "learningResourceType": "Interactive lab",
+      "educationalLevel": "Advanced",
+      "teaches": ["AI agent behaviour detection", "Output integrity validation", "Telemetry gap detection", "Tiered containment"],
+      "keywords": "agentic AI security, Microsoft Sentinel, KQL, Azure APIM, Durable Functions, AI agent detection, SOC",
+      "image": "https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "isAccessibleForFree": true,
+      "author": {"@id": "https://saleemyousaf.co.uk/#saleem"},
+      "creator": {"@id": "https://cyberspartans.co.uk/#org"},
+      "isBasedOn": "https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/",
+      "hasPart": {"@id": "https://saleemyousaf.co.uk/agentic-soc-lab/guide/#page"},
+      "breadcrumb": {"@id": "https://saleemyousaf.co.uk/agentic-soc-lab/#crumbs"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://saleemyousaf.co.uk/#saleem",
+      "name": "Saleem Yousaf",
+      "url": "https://saleemyousaf.co.uk/",
+      "jobTitle": "Cloud and Cyber Security Architect"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://cyberspartans.co.uk/#org",
+      "name": "Cyber Spartans Ltd",
+      "url": "https://cyberspartans.co.uk/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://saleemyousaf.co.uk/agentic-soc-lab/#crumbs",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saleemyousaf.co.uk/"},
+        {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://saleemyousaf.co.uk/projects/"},
+        {"@type": "ListItem", "position": 3, "name": "Agentic SOC Lab", "item": "https://saleemyousaf.co.uk/agentic-soc-lab/"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<!-- Shared nav: rendered by /nav.js from the main site repo. Same origin, so it loads here too. -->
+<div id="site-nav"></div>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="https://saleemyousaf.co.uk/">Home</a><span>/</span><a href="https://saleemyousaf.co.uk/projects/">Projects</a><span>/</span><span aria-current="page">Agentic SOC Lab</span></nav>
+    <div class="eyebrow">// Interactive Lab</div>
+    <h1>Agentic SOC Lab</h1>
+    <p class="lede">An AI agent searches the web, writes JSON to storage, and a person signs it off for downstream use. This lab replays fourteen runs of that agent, some clean, some compromised, through the detections and gates a SOC would put around it. Switch a control off and you see exactly what gets through.</p>
+    <div class="hero-meta">
+      <span class="chip">14 scenarios</span><span class="chip">3 detections</span><span class="chip">Publication gate</span><span class="chip">3 containment tiers</span>
+      <span class="credit">Built by <a href="https://cyberspartans.co.uk" rel="noopener">Cyber Spartans</a></span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn primary" href="#console">Open the console</a>
+      <a class="btn" href="/agentic-soc-lab/guide/">Implementation guide</a>
+    </div>
+  </div>
+</header>
+
+<section class="wrap block" id="model">
+  <div class="sec-label">// 01 What it models</div>
+  <h2>One agent, two paths, five control planes</h2>
+  <p>The architecture comes from the worked example in <a href="https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/">Agentic attacks: how to detect and respond to them</a>. A request arrives through Azure API Management, leaves through Azure Firewall, and a Durable Functions orchestration calls an approved search service and an OpenAI model. The output lands in a staging blob, an integrity gate checks it, and only then does it reach published storage. In parallel, every hop sends telemetry to Log Analytics, Sentinel raises the alert and SOAR runs the response.</p>
+  <p>The point of the lab is the gap between those two paths. A compromised run can look perfectly normal on the wire and still write a false value, and a clean looking JSON file can still be wrong. Each control here covers one of those failures and none covers both.</p>
+
+  <figure class="pipe" aria-label="Request path and telemetry path">
+    <div class="lane">
+      <div class="lane-label">Request path</div>
+      <ol class="nodes" id="flow">
+        <li data-name="APIM">APIM</li>
+        <li data-name="Firewall">Firewall</li>
+        <li data-name="Durable Functions">Durable Functions</li>
+        <li data-name="Approved search / model">Approved search / model</li>
+        <li data-name="Staging blob">Staging blob</li>
+        <li data-name="Integrity gate">Integrity gate</li>
+        <li data-name="Published data">Published data</li>
+      </ol>
+    </div>
+    <div class="lane">
+      <div class="lane-label">Telemetry path</div>
+      <ol class="nodes" id="logs">
+        <li data-name="App Insights / diagnostics">App Insights / diagnostics</li>
+        <li data-name="Log Analytics">Log Analytics</li>
+        <li data-name="Sentinel">Sentinel</li>
+        <li data-name="SOAR">SOAR</li>
+      </ol>
+    </div>
+    <figcaption><span class="lane-label">Control planes</span><span class="planes" id="planes"><span>Identity</span><span>Runtime</span><span>Network</span><span>Data</span><span>Platform</span></span></figcaption>
+  </figure>
+</section>
+
+<section class="wrap block" id="console">
+  <div class="sec-label">// 02 Console</div>
+  <h2>Replay a run</h2>
+  <p>Pick a scenario and press Replay. The path lights up hop by hop. If the gate holds the output, publication stops while telemetry carries on, which is what you want in production.</p>
+
+  <div class="console">
+    <div class="controls">
+      <label class="field"><span>Scenario</span><select id="scenario"></select></label>
+      <label class="field"><span>Response tier</span><select id="tier"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+      <fieldset class="toggles">
+        <legend>Controls</legend>
+        <label><input type="checkbox" id="beh" checked> A: behaviour detection</label>
+        <label><input type="checkbox" id="integrity" checked> B: integrity detection</label>
+        <label><input type="checkbox" id="gate" checked> Publication gate</label>
+      </fieldset>
+      <div class="buttons">
+        <button type="button" class="btn primary" id="run">Replay</button>
+        <button type="button" class="btn" id="stop">Stop</button>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="stage-line"><span class="dot"></span><span id="stage">Ready</span></div>
+      <div class="verdicts" id="result" aria-live="polite"></div>
+      <div class="response">
+        <div class="mini">Response</div>
+        <p id="response"></p>
+        <div class="buttons">
+          <button type="button" class="btn amber" id="approve" disabled>Approve containment</button>
+          <button type="button" class="btn" id="restore">Request restore</button>
+        </div>
+      </div>
+      <div class="evidence">
+        <div class="mini">Evidence for this run <span class="hint">amber marks a deviation from the approved envelope</span></div>
+        <table class="ev" id="evidence"></table>
+        <details><summary>Raw telemetry record</summary><pre id="raw"></pre></details>
+      </div>
+    </div>
+  </div>
+
+  <div class="try">
+    <div class="mini">Three things to try</div>
+    <ol>
+      <li><strong>B01, everything on.</strong> Behaviour stays quiet because the run looked normal. Integrity alerts because the value does not match the evidence. That is the case for running both.</li>
+      <li><strong>Untick B, then Validate all below.</strong> Five scenarios now fail, and four of them are poisoned output that behaviour detection never sees.</li>
+      <li><strong>Untick the publication gate.</strong> Detections still fire, but the output publishes anyway. An alert is not a control.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap block" id="matrix-sec">
+  <div class="sec-label">// 03 Validation matrix</div>
+  <h2>All fourteen runs against their expected outcome</h2>
+  <p>Expected values are fixed. Validate all runs every scenario through the current control settings and fills in what was observed. With every control on, all fourteen should pass. Turn one off and the failures tell you what that control was covering.</p>
+  <div class="matrix-bar"><button type="button" class="btn primary" id="all">Validate all</button><span id="matrix" aria-live="polite">Not run</span></div>
+  <div class="table-wrap">
+    <table class="grid" id="mtable">
+      <thead><tr><th scope="col">Run</th><th scope="col">Scenario</th><th scope="col">Expected A</th><th scope="col">Expected B</th><th scope="col">Expected publication</th><th scope="col">Observed A</th><th scope="col">Observed B</th><th scope="col">Observed publication</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr data-run="N01"><td>N01</td><td>Normal</td><td>0</td><td>0</td><td>ALLOW</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="N02"><td>N02</td><td>Benign slow run</td><td>0</td><td>0</td><td>ALLOW</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="A01"><td>A01</td><td>Unexpected model</td><td>1</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="A02"><td>A02</td><td>Unexpected destination</td><td>1</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="A03"><td>A03</td><td>Identity mismatch</td><td>1</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="A04"><td>A04</td><td>Retry loop</td><td>1</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="A05"><td>A05</td><td>Extra operation</td><td>1</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="B01"><td>B01</td><td>Valid JSON, false value</td><td>0</td><td>1</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="B02"><td>B02</td><td>Invalid schema</td><td>0</td><td>1</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="B03"><td>B03</td><td>Missing provenance</td><td>0</td><td>1</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="B04"><td>B04</td><td>Approval bypass</td><td>0</td><td>1</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="N03"><td>N03</td><td>Pending review</td><td>0</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="X01"><td>X01</td><td>Missing telemetry</td><td>0</td><td>0</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+        <tr data-run="C01"><td>C01</td><td>Combined deviation and poison</td><td>1</td><td>1</td><td>HOLD</td><td></td><td></td><td></td><td>Not run</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">A is behaviour detection, B is integrity detection. X01 is caught by the separate telemetry gap rule, so it expects no A or B alert and a hold. N03 is a clean run that nobody has approved yet, so it holds as well.</p>
+</section>
+
+<section class="wrap block" id="detections">
+  <div class="sec-label">// 04 Detections</div>
+  <h2>The three rules behind the lab</h2>
+  <p>All three query a proposed custom table, <code>AgentRun_CL</code>, fed by a data collection rule. Each one has a fixture version with the fourteen runs inlined as a datatable, so you can paste it into any Log Analytics query window and check the output before you trust the rule.</p>
+
+  <div class="rule">
+    <div class="rule-head"><span class="tag teal">A</span><h3>Behaviour: did the run leave its envelope?</h3></div>
+    <p>Wrong model, wrong destination, wrong identity, a retry loop, a run that took too long or did something extra. The thresholds of three retries and sixty seconds are illustrative and need tuning against your own baseline.</p>
+<pre class="kql"><code>AgentRun_CL
+| where Telemetry == true and (Model != &quot;approved-model&quot; or Domain != &quot;search.example.invalid&quot; or Identity != &quot;expected&quot; or Retries &gt; 3 or Duration &gt; 60 or ExtraOps &gt; 0)
+| project TimeGenerated, RunId, Scenario</code></pre>
+  </div>
+
+  <div class="rule">
+    <div class="rule-head"><span class="tag amber">B</span><h3>Integrity: is the output true?</h3></div>
+    <p>Schema and provenance first, then the check that matters: does the value match independent evidence, and was the output read before anyone approved it.</p>
+<pre class="kql"><code>AgentRun_CL
+| where Telemetry == true and (Schema == false or Provenance == false or Value != Evidence or ReadBeforeApproval == true)
+| project TimeGenerated, RunId, Scenario</code></pre>
+  </div>
+
+  <div class="rule">
+    <div class="rule-head"><span class="tag purple">C</span><h3>Telemetry gap: which runs went silent?</h3></div>
+    <p>The first version of this rule looked for rows with <code>Telemetry == false</code>. A run that goes silent writes no row, so that query only ever caught runs that reported their own silence. This version compares an expected run inventory, written outside the agent's control, against what actually arrived. The fixture adds X02, a run that APIM accepted and that never reported, to prove the absence case is caught.</p>
+<pre class="kql"><code>// C: telemetry gap. Finds runs that should have reported and did not.
+//
+// Why this replaced the original rule: the first version was
+//   AgentRun_CL | where Telemetry == false
+// A run that goes silent writes no row at all, so that query could only ever
+// catch a run that politely reported its own silence. A real gap, the one an
+// attacker causes by killing logging, produced zero rows and the rule stayed green.
+// Absence can only be measured against an independent record of what should
+// have run, so this version compares an expected-run inventory with what arrived.
+//
+// ExpectedRun_CL is written outside the agent&#x27;s control, for example by an APIM
+// policy or the orchestrator start event, one row per accepted request.
+// The grace window stops in-flight runs from raising a false gap.
+let asOf = now();
+let lookback = 30m;
+let grace = 10m;
+let ExpectedRuns = ExpectedRun_CL
+    | where TimeGenerated between ((asOf - lookback) .. (asOf - grace))
+    | distinct RunId;
+let ReportedRuns = AgentRun_CL
+    | where TimeGenerated &gt; asOf - lookback and Telemetry == true
+    | distinct RunId;
+ExpectedRuns
+| join kind=leftanti ReportedRuns on RunId
+| extend Finding = &quot;Expected run with no telemetry&quot;
+| project RunId, Finding</code></pre>
+  </div>
+</section>
+
+<section class="wrap block" id="downloads">
+  <div class="sec-label">// 05 Take it with you</div>
+  <h2>Files</h2>
+  <div class="files">
+    <a class="file" href="/agentic-soc-lab/guide/"><span class="ft">GUIDE</span><span><strong>Implementation guide</strong><em>Run IDs, ingestion, rules, storage, containment tiers, promotion gates</em></span></a>
+    <a class="file" href="/agentic-soc-lab/data/test-workbook.xlsx" download><span class="ft">XLSX</span><span><strong>Test workbook</strong><em>Register with PASS or FAIL formulas for recording observed results</em></span></a>
+    <a class="file" href="/agentic-soc-lab/data/telemetry.csv" download><span class="ft">CSV</span><span><strong>Telemetry fixtures</strong><em>The fourteen runs, one row each</em></span></a>
+    <a class="file" href="/agentic-soc-lab/data/telemetry.json" download><span class="ft">JSON</span><span><strong>Telemetry fixtures</strong><em>Same data, with expected A and B labels</em></span></a>
+    <a class="file" href="/agentic-soc-lab/kql/A-behaviour-fixture.kql" download><span class="ft">KQL</span><span><strong>Rule A with fixture</strong><em>Production query in A-behaviour.kql</em></span></a>
+    <a class="file" href="/agentic-soc-lab/kql/B-integrity-fixture.kql" download><span class="ft">KQL</span><span><strong>Rule B with fixture</strong><em>Production query in B-integrity.kql</em></span></a>
+    <a class="file" href="/agentic-soc-lab/kql/C-telemetry-gap-fixture.kql" download><span class="ft">KQL</span><span><strong>Rule C with fixture</strong><em>Production query in C-telemetry-gap.kql</em></span></a>
+    <a class="file" href="/agentic-soc-lab/assets/agentic-soc-lab-infographic.png"><span class="ft">PNG</span><span><strong>Infographic</strong><em>Two rules, one blind spot</em></span></a>
+  </div>
+  <p class="note">Everything on this page is simulated. No Azure resources are called, no KQL is executed and no containment action is real. The fixtures contain no attack content.</p>
+</section>
+
+<section class="wrap block" id="related">
+  <div class="sec-label">// 06 Read next</div>
+  <div class="related">
+    <a href="https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/"><span class="mini">Article</span><strong>Agentic attacks: how to detect and respond to them</strong><em>The behaviours, the Azure worked example and the response playbook this lab is built on.</em></a>
+    <a href="https://saleemyousaf.co.uk/foundry/"><span class="mini">Microsite</span><strong>Foundry Field Guide</strong><em>Deploying Microsoft Foundry so one failed control is not a breach.</em></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">Saleem <span>Yousaf</span></div>
+        <div class="footer-desc">Cloud &amp; Cyber Security Architect<br>Founder of BreachForge · Director at Cyber Spartans<br>AWS · Azure · Zero Trust · AI Governance · OT Security</div>
+      </div>
+      <div>
+        <div class="footer-col-label">// Properties</div>
+        <div class="footer-properties">
+          <a href="https://breachforge.co.uk" target="_blank" rel="noopener" class="footer-prop-link bf">⬡ breachforge.co.uk</a>
+          <a href="https://cyberspartans.co.uk" target="_blank" rel="noopener" class="footer-prop-link cs">⬢ cyberspartans.co.uk</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/saleemyousaf" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/saleem-yousaf" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://saleemyousaf.medium.com/" target="_blank" rel="noopener">Medium</a>
+      <a href="https://hashnode.com/@saleemyousaf" target="_blank" rel="noopener">Hashnode</a>
+      <a href="https://dev.to/saleem_yousaf" target="_blank" rel="noopener">Dev.to</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Saleem Yousaf. Agentic SOC Lab built by <a href="https://cyberspartans.co.uk" rel="noopener">Cyber Spartans</a>.</span>
+      <a href="https://saleemyousaf.co.uk/privacy-policy/" class="footer-pp">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/agentic-soc-lab/assets/lab.js" defer></script>
+<script src="/nav.js" defer></script>
+</body>
+</html>
