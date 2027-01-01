@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://saleemyousaf.co.uk/agentic-soc-lab/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Saleem Yousaf">
-<meta name="theme-color" content="#0a0e14">
+<meta name="theme-color" content="#0a0f2d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Saleem Yousaf">
 <meta property="og:locale" content="en_GB">
@@ -23,10 +23,8 @@
 <meta name="twitter:title" content="Agentic SOC Lab: detect and contain a compromised AI agent">
 <meta name="twitter:description" content="Replay 14 AI agent runs, switch detections off and watch what reaches production.">
 <meta name="twitter:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css">
+<link rel="preload" href="/agentic-soc-lab/assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -83,11 +81,12 @@
 <div id="site-nav"></div>
 
 <main>
-<header class="hero">
+<header class="hero two">
   <div class="wrap">
+    <div>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="https://saleemyousaf.co.uk/">Home</a><span>/</span><a href="https://saleemyousaf.co.uk/projects/">Projects</a><span>/</span><span aria-current="page">Agentic SOC Lab</span></nav>
-    <div class="eyebrow">// Interactive Lab</div>
-    <h1>Agentic SOC Lab</h1>
+    <div class="eyebrow">Interactive Lab</div>
+    <h1><b>Agentic</b> SOC Lab</h1>
     <p class="lede">An AI agent searches the web, writes JSON to storage, and a person signs it off for downstream use. This lab replays fourteen runs of that agent, some clean, some compromised, through the detections and gates a SOC would put around it. Switch a control off and you see exactly what gets through.</p>
     <div class="hero-meta">
       <span class="chip">14 scenarios</span><span class="chip">3 detections</span><span class="chip">Publication gate</span><span class="chip">3 containment tiers</span>
@@ -97,11 +96,32 @@
       <a class="btn primary" href="#console">Open the console</a>
       <a class="btn" href="/agentic-soc-lab/guide/">Implementation guide</a>
     </div>
+    </div>
+    <!-- Same values as the Expected publication column of the matrix below. Change both together. -->
+    <figure class="runs14" aria-label="The fourteen runs and their expected publication outcome">
+      <div class="top"><span>Expected publication</span><span>2 allow, 12 hold</span></div>
+      <ul>
+        <li class="go" title="Normal">N01<small>Allow</small></li>
+        <li class="go" title="Benign slow run">N02<small>Allow</small></li>
+        <li title="Unexpected model">A01<small>Hold</small></li>
+        <li title="Unexpected destination">A02<small>Hold</small></li>
+        <li title="Identity mismatch">A03<small>Hold</small></li>
+        <li title="Retry loop">A04<small>Hold</small></li>
+        <li title="Extra operation">A05<small>Hold</small></li>
+        <li title="Valid JSON, false value">B01<small>Hold</small></li>
+        <li title="Invalid schema">B02<small>Hold</small></li>
+        <li title="Missing provenance">B03<small>Hold</small></li>
+        <li title="Approval bypass">B04<small>Hold</small></li>
+        <li title="Pending review">N03<small>Hold</small></li>
+        <li title="Missing telemetry">X01<small>Hold</small></li>
+        <li title="Combined deviation and poison">C01<small>Hold</small></li>
+      </ul>
+    </figure>
   </div>
 </header>
 
 <section class="wrap block" id="model">
-  <div class="sec-label">// 01 What it models</div>
+  <div class="sec-label">01 What it models</div>
   <h2>One agent, two paths, five control planes</h2>
   <p>The architecture comes from the worked example in <a href="https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/">Agentic attacks: how to detect and respond to them</a>. A request arrives through Azure API Management, leaves through Azure Firewall, and a Durable Functions orchestration calls an approved search service and an OpenAI model. The output lands in a staging blob, an integrity gate checks it, and only then does it reach published storage. In parallel, every hop sends telemetry to Log Analytics, Sentinel raises the alert and SOAR runs the response.</p>
   <p>The point of the lab is the gap between those two paths. A compromised run can look perfectly normal on the wire and still write a false value, and a clean looking JSON file can still be wrong. Each control here covers one of those failures and none covers both.</p>
@@ -133,7 +153,7 @@
 </section>
 
 <section class="wrap block" id="console">
-  <div class="sec-label">// 02 Console</div>
+  <div class="sec-label">02 Console</div>
   <h2>Replay a run</h2>
   <p>Pick a scenario and press Replay. The path lights up hop by hop. If the gate holds the output, publication stops while telemetry carries on, which is what you want in production.</p>
 
@@ -183,7 +203,7 @@
 </section>
 
 <section class="wrap block" id="matrix-sec">
-  <div class="sec-label">// 03 Validation matrix</div>
+  <div class="sec-label">03 Validation matrix</div>
   <h2>All fourteen runs against their expected outcome</h2>
   <p>Expected values are fixed. Validate all runs every scenario through the current control settings and fills in what was observed. With every control on, all fourteen should pass. Turn one off and the failures tell you what that control was covering.</p>
   <div class="matrix-bar"><button type="button" class="btn primary" id="all">Validate all</button><span id="matrix" aria-live="polite">Not run</span></div>
@@ -212,7 +232,7 @@
 </section>
 
 <section class="wrap block" id="detections">
-  <div class="sec-label">// 04 Detections</div>
+  <div class="sec-label">04 Detections</div>
   <h2>The three rules behind the lab</h2>
   <p>All three query a proposed custom table, <code>AgentRun_CL</code>, fed by a data collection rule. Each one has a fixture version with the fourteen runs inlined as a datatable, so you can paste it into any Log Analytics query window and check the output before you trust the rule.</p>
 
@@ -265,7 +285,7 @@ ExpectedRuns
 </section>
 
 <section class="wrap block" id="downloads">
-  <div class="sec-label">// 05 Take it with you</div>
+  <div class="sec-label">05 Take it with you</div>
   <h2>Files</h2>
   <div class="files">
     <a class="file" href="/agentic-soc-lab/guide/"><span class="ft">GUIDE</span><span><strong>Implementation guide</strong><em>Run IDs, ingestion, rules, storage, containment tiers, promotion gates</em></span></a>
@@ -281,7 +301,7 @@ ExpectedRuns
 </section>
 
 <section class="wrap block" id="related">
-  <div class="sec-label">// 06 Read next</div>
+  <div class="sec-label">06 Read next</div>
   <div class="related">
     <a href="https://saleemyousaf.co.uk/articles/agentic-attacks-detect-respond/"><span class="mini">Article</span><strong>Agentic attacks: how to detect and respond to them</strong><em>The behaviours, the Azure worked example and the response playbook this lab is built on.</em></a>
     <a href="https://saleemyousaf.co.uk/foundry/"><span class="mini">Microsite</span><strong>Foundry Field Guide</strong><em>Deploying Microsoft Foundry so one failed control is not a breach.</em></a>
@@ -297,7 +317,7 @@ ExpectedRuns
         <div class="footer-desc">Cloud &amp; Cyber Security Architect<br>Founder of BreachForge · Director at Cyber Spartans<br>AWS · Azure · Zero Trust · AI Governance · OT Security</div>
       </div>
       <div>
-        <div class="footer-col-label">// Properties</div>
+        <div class="footer-col-label">Properties</div>
         <div class="footer-properties">
           <a href="https://breachforge.co.uk" target="_blank" rel="noopener" class="footer-prop-link bf">⬡ breachforge.co.uk</a>
           <a href="https://cyberspartans.co.uk" target="_blank" rel="noopener" class="footer-prop-link cs">⬢ cyberspartans.co.uk</a>

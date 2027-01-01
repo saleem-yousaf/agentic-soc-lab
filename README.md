@@ -18,6 +18,10 @@ Saleem Yousaf. Built by Cyber Spartans.
 
 GitHub Pages from `main`, root folder. There is no CNAME file on purpose: this repo inherits the custom domain of saleem-yousaf.github.io and is served under /agentic-soc-lab/. Adding a CNAME here would try to claim the whole domain.
 
+Headings use `assets/montserrat.woff2` (licence beside it); nothing is loaded from Google Fonts. `lab.css` restyles the shared nav on these pages only.
+
+The matrix, the tiles at the top of `index.html` and the fixtures carry the same outcomes, so change them together.
+
 The page loads `/nav.js` from the main site, which works because both are on the same origin. Opened from a local file the nav will be missing and the rest still works.
 
 ## Changing the data

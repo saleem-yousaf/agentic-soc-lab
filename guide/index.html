@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://saleemyousaf.co.uk/agentic-soc-lab/guide/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Saleem Yousaf">
-<meta name="theme-color" content="#0a0e14">
+<meta name="theme-color" content="#0a0f2d">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Saleem Yousaf">
 <meta property="og:locale" content="en_GB">
@@ -23,10 +23,8 @@
 <meta name="twitter:title" content="Agentic SOC Lab implementation guide">
 <meta name="twitter:description" content="Run IDs, ingestion, three Sentinel rules, an integrity gate and tiered containment for an AI agent on Azure.">
 <meta name="twitter:image" content="https://saleemyousaf.co.uk/agentic-soc-lab/assets/og-agentic-soc-lab.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css">
+<link rel="preload" href="/agentic-soc-lab/assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/agentic-soc-lab/assets/lab.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,7 +66,7 @@
 <header class="hero">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="https://saleemyousaf.co.uk/">Home</a><span>/</span><a href="https://saleemyousaf.co.uk/projects/">Projects</a><span>/</span><a href="/agentic-soc-lab/">Agentic SOC Lab</a><span>/</span><span aria-current="page">Guide</span></nav>
-    <div class="eyebrow">// Implementation guide</div>
+    <div class="eyebrow">Implementation guide</div>
     <h1>Building the lab controls in Azure</h1>
     <p class="lede">The lab simulates six things you would need to build for real. This guide covers each one, what it depends on, and where the platform will not behave the way you might assume. It is a design guide, not a deployment: there are no scripts here and nothing has been run against a live tenant.</p>
     <div class="hero-meta"><span class="credit">Saleem Yousaf · Built by <a href="https://cyberspartans.co.uk" rel="noopener">Cyber Spartans</a></span></div>
@@ -191,7 +189,7 @@
         <div class="footer-desc">Cloud &amp; Cyber Security Architect<br>Founder of BreachForge · Director at Cyber Spartans<br>AWS · Azure · Zero Trust · AI Governance · OT Security</div>
       </div>
       <div>
-        <div class="footer-col-label">// Properties</div>
+        <div class="footer-col-label">Properties</div>
         <div class="footer-properties">
           <a href="https://breachforge.co.uk" target="_blank" rel="noopener" class="footer-prop-link bf">⬡ breachforge.co.uk</a>
           <a href="https://cyberspartans.co.uk" target="_blank" rel="noopener" class="footer-prop-link cs">⬢ cyberspartans.co.uk</a>
